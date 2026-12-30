@@ -1,0 +1,24 @@
+name: ESP32-S3 ST7735 build
+
+on:
+  push:
+    branches: [esp32s3-st7735]
+  workflow_dispatch:
+
+jobs:
+  platformio:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install platformio
+      - run: pio run -e ESP32-S3-N16R8-ST7735
+      - run: python3 tools/make_arduinodroid.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: arduinodroid-source
+          path: dist/*.zip

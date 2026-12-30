@@ -4,6 +4,13 @@
 #include "mining.h"
 #include "stratum.h"
 #include "mbedtls/sha256.h"
+#include "mbedtls/version.h"
+#if MBEDTLS_VERSION_MAJOR >= 3
+// Same functions, renamed in mbedTLS 3 (ESP32 core 3.x)
+#define mbedtls_sha256_starts_ret mbedtls_sha256_starts
+#define mbedtls_sha256_update_ret mbedtls_sha256_update
+#define mbedtls_sha256_finish_ret mbedtls_sha256_finish
+#endif
 
 #include <string.h>
 #include <stdio.h>

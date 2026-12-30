@@ -52,6 +52,11 @@ uint64_t upTime = 0;
 volatile uint32_t shares; // increase if blockhash has 32 bits of zeroes
 volatile uint32_t valids; // increased if blockhash <= target
 
+// Pool replies to our submissions (RAM only, reset on reboot)
+volatile uint32_t acceptedShares = 0;
+volatile uint32_t rejectedShares = 0;
+static volatile bool poolHasJob = false;
+
 // Track best diff
 double best_diff = 0.0;
 
@@ -73,6 +78,10 @@ unsigned long mLastTXtoPool = millis();
 int saveIntervals[7] = {5 * 60, 15 * 60, 30 * 60, 1 * 3600, 3 * 3600, 6 * 3600, 12 * 3600};
 int saveIntervalsSize = sizeof(saveIntervals)/sizeof(saveIntervals[0]);
 int currentIntervalIndex = 0;
+
+bool isPoolOnline(void) {
+  return isMinerSuscribed && poolHasJob;
+}
 
 bool checkPoolConnection(void) {
   
@@ -198,6 +207,7 @@ static void MiningJobStop(uint32_t &job_pool, std::map<uint32_t, std::shared_ptr
     s_job_request_list_hw.clear();
     #endif
   }
+  poolHasJob = false;
   s_working_current_job_id = 0xFF;
   job_pool = 0xFFFFFFFF;
   submition_map.clear();
@@ -346,6 +356,7 @@ void runStratumWorker(void *name) {
                                           }
                                           //Increse templates readed
                                           templates++;
+                                          poolHasJob = true;
                                           job_pool++;
                                           s_working_current_job_id = job_pool & 0xFF; //Terminate current job in thread
 
@@ -439,6 +450,7 @@ void runStratumWorker(void *name) {
                                         auto itt = s_submition_map.find(id);
                                         if (itt != s_submition_map.end())
                                         {
+                                          acceptedShares++;
                                           if (itt->second->diff > best_diff)
                                             best_diff = itt->second->diff;
                                           if (itt->second->is32bit)
@@ -458,6 +470,7 @@ void runStratumWorker(void *name) {
                                         if (itt != s_submition_map.end())
                                         {
                                           Serial.printf("Refuse submition %d\n", id);
+                                          rejectedShares++;
                                           s_submition_map.erase(itt);
                                         }
                                       }
@@ -1199,6 +1212,7 @@ void resetStat() {
     Serial.printf("[MONITOR] Resetting NVS stats\n");
     templates = hashes = Mhashes = totalKHashes = elapsedKHs = upTime = shares = valids = 0;
     best_diff = 0.0;
+    acceptedShares = rejectedShares = 0;
     saveStat();
 }
 
