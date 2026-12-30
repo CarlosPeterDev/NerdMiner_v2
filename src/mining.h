@@ -28,6 +28,10 @@ String printLocalTime(void);
 
 void resetStat();
 
+bool isPoolOnline(void);
+extern volatile uint32_t acceptedShares;
+extern volatile uint32_t rejectedShares;
+
 typedef struct{
   uint8_t bytearray_target[32];
   uint8_t bytearray_pooltarget[32];

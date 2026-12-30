@@ -68,6 +68,9 @@ DisplayDriver *currentDisplayDriver = &sp_kcDisplayDriver;
 DisplayDriver *currentDisplayDriver = &ssd1306DisplayDriver;
 #endif
 
+#ifdef ST7735_18_DISPLAY
+DisplayDriver *currentDisplayDriver = &st7735DisplayDriver;
+#endif
 
 // Initialize the display
 void initDisplay()

@@ -75,7 +75,18 @@ void setup()
   Serial.setTimeout(0);
   delay(SECOND_MS/10);
 
+#if ESP_ARDUINO_VERSION_MAJOR >= 3
+  // Core 3.x starts the task watchdog itself, so only change its settings
+  esp_task_wdt_config_t wdt_config = {
+    .timeout_ms = WDT_MINER_TIMEOUT * 1000,
+    .idle_core_mask = 0,
+    .trigger_panic = true,
+  };
+  if (esp_task_wdt_reconfigure(&wdt_config) == ESP_ERR_INVALID_STATE)
+    esp_task_wdt_init(&wdt_config);
+#else
   esp_task_wdt_init(WDT_MINER_TIMEOUT, true);
+#endif
   // Idle task that would reset WDT never runs, because core 0 gets fully utilized
   disableCore0WDT();
   //disableCore1WDT();
