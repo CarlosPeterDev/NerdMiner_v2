@@ -2,6 +2,8 @@ NerdMiner V2 (1.8.3) for **ESP32-S3-N16R8** (16 MB flash, 8 MB OPI PSRAM) with a
 
 > **Compile-tested only. Not run on real hardware.** Treat panel settings and hashrate as unverified.
 
+**Changes in .2:** fixes "undefined reference" link errors in ArduinoDroid by including every library from the .ino. Compile-tested on PC; not yet confirmed in ArduinoDroid.
+
 ## Wiring
 | Display | ESP32-S3 |
 |---|---|
