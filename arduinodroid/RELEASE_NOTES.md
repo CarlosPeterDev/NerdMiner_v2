@@ -16,6 +16,8 @@ NerdMiner V2 (1.8.3) for **ESP32-S3-N16R8** (16 MB flash, 8 MB OPI PSRAM) with a
 | RESET | GPIO 4 |
 | LED | 3V3 (GPIO 5 optional, see README) |
 
+Also fixes a reboot loop on ESP32 core 3.x (`udp_remove ... lock TCPIP core`) right after the mining tasks start.
+
 ## ArduinoDroid
 1. Download **NerdMinerV2-ESP32S3-ST7735-ArduinoDroid.zip** below (not GitHub's "Source code" archives) and extract it.
 2. Open `NerdMinerV2/NerdMinerV2.ino`.

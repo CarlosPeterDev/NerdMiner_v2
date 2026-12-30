@@ -41,6 +41,7 @@ extern TouchHandler touchHandler;
 #endif
 
 extern monitor_data mMonitor;
+extern TSettings Settings;
 
 #ifdef SD_ID
   SDCard SDCrd = SDCard(SD_ID);
@@ -136,6 +137,14 @@ void setup()
 
   /******** INIT WIFI ************/
   init_WifiManager();
+
+#if ESP_ARDUINO_VERSION_MAJOR >= 3
+  // Core 3.x: the first hostByName() clears the DNS cache without locking lwIP.
+  // If another task is resolving at that moment (NTP), the board asserts in
+  // udp_remove() and reboots. Do the first lookup here, before tasks start.
+  IPAddress poolIP;
+  WiFi.hostByName(Settings.PoolAddress.c_str(), poolIP);
+#endif
 
   /******** CREATE TASK TO PRINT SCREEN *****/
   //tft.pushImage(0, 0, MinerWidth, MinerHeight, MinerScreen);
