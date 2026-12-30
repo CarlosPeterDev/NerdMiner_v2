@@ -20,6 +20,37 @@ drivers/storage/SDCard.cpp drivers/storage/SDCard.h
 drivers/storage/nvMemory.cpp drivers/storage/nvMemory.h
 drivers/storage/storage.h""".split()
 
+# ArduinoDroid only builds libraries that the .ino file itself includes, so
+# every library used anywhere (also indirectly) is listed here. Without this
+# the link step fails with "undefined reference".
+INO_LIBRARIES = """// Library list for ArduinoDroid: do not remove, or linking fails.
+#include <Arduino.h>
+#include <SPI.h>
+#include <Wire.h>
+#include <FS.h>
+#include <SPIFFS.h>
+#include <WiFi.h>
+#include <WiFiUdp.h>
+#include <WiFiClientSecure.h>
+#include <HTTPClient.h>
+#include <WebServer.h>
+#include <DNSServer.h>
+#include <Update.h>
+#if ESP_ARDUINO_VERSION_MAJOR >= 3
+#include <AsyncUDP.h>
+#include <SHA1Builder.h>
+#endif
+#include <WiFiManager.h>
+#include <ArduinoJson.h>
+#include <NTPClient.h>
+#include <OneButton.h>
+#include <Adafruit_I2CDevice.h>
+#include <Adafruit_SPIDevice.h>
+#include <Adafruit_GFX.h>
+#include <Adafruit_ST7735.h>
+
+"""
+
 DEVICE_H = """#ifndef __DEVICE_H__
 #define __DEVICE_H__
 // ArduinoDroid cannot pass build flags, so the board is fixed here.
@@ -47,11 +78,11 @@ def main():
     shutil.rmtree(sketch, ignore_errors=True)
     sketch.mkdir(parents=True)
 
-    def emit(src, name):
+    def emit(src, name, head=""):
         data = flatten((SRC / src).read_text(encoding="utf-8", errors="surrogateescape"))
-        (sketch / name).write_text(data, encoding="utf-8", errors="surrogateescape")
+        (sketch / name).write_text(head + data, encoding="utf-8", errors="surrogateescape")
 
-    emit("NerdMinerV2.ino.cpp", "NerdMinerV2.ino")
+    emit("NerdMinerV2.ino.cpp", "NerdMinerV2.ino", INO_LIBRARIES)
     emit(CONFIG, "config.h")
     for f in FILES:
         emit(f, pathlib.Path(f).name)
