@@ -1,0 +1,21 @@
+name: Publish ESP32-S3 ST7735 release
+
+# Manual only: Actions tab > this workflow > Run workflow
+on:
+  workflow_dispatch:
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 tools/make_arduinodroid.py
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: >
+          gh release create v1.8.3-s3-st7735.1 dist/*.zip
+          --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --latest
+          --title "NerdMiner V2 for ESP32-S3-N16R8 + ST7735 (compile-tested)"
+          --notes-file arduinodroid/RELEASE_NOTES.md
